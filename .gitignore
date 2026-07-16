@@ -16,3 +16,7 @@ kernel/kernel
 user/usys.S
 .gdbinit
 TAGS
+xv6-s*-for-stu/
+xv6-s*-for-stu.tar.gz
+deliverables/*.tar.gz
+.vscode/.xv6-qemu.pid

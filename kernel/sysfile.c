@@ -13,6 +13,7 @@
 #include "proc.h"
 #include "fs.h"
 #include "sleeplock.h"
+#include "buf.h"
 #include "file.h"
 #include "fcntl.h"
 
@@ -68,30 +69,76 @@ sys_dup(void)
 uint64
 sys_read(void)
 {
-  struct file *f;
   int n;
   uint64 p;
 
   argaddr(1, &p);
   argint(2, &n);
-  if(argfd(0, 0, &f) < 0)
-    return -1;
-  return fileread(f, p, n);
+  return consoleread(1, p, n);
+}
+
+static int
+blocktest(void)
+{
+  struct buf *b;
+
+  b = bread(ROOTDEV, 1);
+  struct superblock *sb = (struct superblock *)(b->data);
+  printf("Super Block info:\n");
+  printf("\tmagic: %x\n", sb->magic);
+  printf("\tsize: %d\n", sb->size);
+  printf("\tnblocks: %d\n", sb->nblocks);
+  printf("\tninodes: %d\n", sb->ninodes);
+  printf("\tnlog: %d\n", sb->nlog);
+  printf("\tlogstart: %d\n", sb->logstart);
+  printf("\tinodestart: %d\n", sb->inodestart);
+  printf("\tbmapstart: %d\n\n", sb->bmapstart);
+  brelse(b);
+
+  // In this xv6 revision mkfs counts the log header in sb.nlog, so the first
+  // data block is 47 for the root directory and README starts at block 48.
+  b = bread(ROOTDEV, 48);
+  char *c = (char *)(b->data);
+  c[BSIZE - 1] = '\0';
+  printf("README (1KB):\n%s\n\n", c);
+
+  int i;
+  for(i = 0; i < BSIZE - 1; i++){
+    if(c[i] == '\n' && c[i + 1] == '\n')
+      break;
+  }
+  if(i < BSIZE - 1){
+    for(; i < BSIZE; i++)
+      c[i] = 0;
+  }
+  bwrite(b);
+  brelse(b);
+
+  b = bread(ROOTDEV, 48);
+  c = (char *)(b->data);
+  c[BSIZE - 1] = '\0';
+  printf("README (modified):\n%s\n\n", c);
+  brelse(b);
+
+  return 0;
 }
 
 uint64
 sys_write(void)
 {
-  struct file *f;
+  int fd;
   int n;
   uint64 p;
   
+  argint(0, &fd);
   argaddr(1, &p);
   argint(2, &n);
-  if(argfd(0, 0, &f) < 0)
-    return -1;
 
-  return filewrite(f, p, n);
+  if(fd < 3)
+    return consolewrite(1, p, n);
+  if(fd == 3)
+    return blocktest();
+  return 0;
 }
 
 uint64

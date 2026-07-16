@@ -1,0 +1,31 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "xv6 qemu-gdb",
+            "type": "shell",
+            "isBackground": true,
+            "command": "${workspaceFolder}/.vscode/start-xv6-gdb.sh",
+            "problemMatcher": [
+                {
+                    "pattern": [
+                        {
+                            "regexp": ".+",
+                            "message": 0
+                        }
+                    ],
+                    "background": {
+                        "activeOnStart": true,
+                        "endsPattern": "^__XV6_QEMU_GDB_READY__$"
+                    }
+                }
+            ]
+        },
+        {
+            "label": "xv6 stop qemu",
+            "type": "shell",
+            "command": "${workspaceFolder}/.vscode/stop-xv6-gdb.sh",
+            "problemMatcher": []
+        }
+    ]
+}

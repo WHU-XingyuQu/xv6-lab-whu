@@ -20,6 +20,8 @@ void            bunpin(struct buf*);
 // console.c
 void            consoleinit(void);
 void            consoleintr(int);
+int             consoleread(int, uint64, int);
+int             consolewrite(int, uint64, int);
 void            consputc(int);
 
 // exec.c

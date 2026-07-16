@@ -1,8 +1,4 @@
 #include "kernel/types.h"
-#include "kernel/stat.h"
-#include "kernel/fcntl.h"
-#include "kernel/riscv.h"
-#include "kernel/vm.h"
 #include "user/user.h"
 
 //
@@ -85,20 +81,6 @@ gets(char *buf, int max)
 }
 
 int
-stat(const char *n, struct stat *st)
-{
-  int fd;
-  int r;
-
-  fd = open(n, O_RDONLY);
-  if(fd < 0)
-    return -1;
-  r = fstat(fd, st);
-  close(fd);
-  return r;
-}
-
-int
 atoi(const char *s)
 {
   int n;
@@ -147,15 +129,5 @@ void *
 memcpy(void *dst, const void *src, uint n)
 {
   return memmove(dst, src, n);
-}
-
-char *
-sbrk(int n) {
-  return sys_sbrk(n, SBRK_EAGER);
-}
-
-char *
-sbrklazy(int n) {
-  return sys_sbrk(n, SBRK_LAZY);
 }
 
